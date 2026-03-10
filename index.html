@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard គ្រប់គ្រងច្បាប់ម៉ោងការងារ</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <h2>Digital Industry</h2>
+        <p>ច្បាប់ម៉ោងការងារ</p>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>ស្វែងរក និងតម្រង</h3>
+
+        <label for="nameSearchInput">ស្វែងរកឈ្មោះ</label>
+        <div class="name-select-box">
+          <input
+            type="text"
+            id="nameSearchInput"
+            placeholder="វាយឈ្មោះដើម្បីជ្រើស..."
+            autocomplete="off"
+          />
+          <div id="nameDropdown" class="name-dropdown hidden"></div>
+        </div>
+
+        <div class="selected-users-wrap">
+          <div class="selected-users-title">ឈ្មោះដែលបានជ្រើស</div>
+          <div id="selectedNames" class="selected-users-list"></div>
+        </div>
+
+        <label for="dateFilter">មើលតាមថ្ងៃ</label>
+        <input type="date" id="dateFilter" />
+
+        <label for="startDateFilter">ចាប់ពីថ្ងៃ</label>
+        <input type="date" id="startDateFilter" />
+
+        <label for="endDateFilter">ដល់ថ្ងៃ</label>
+        <input type="date" id="endDateFilter" />
+
+        <div class="helper-text">
+          ដើមទិន្នន័យបង្ហាញតែ ៣ ខែចុងក្រោយ។ បើចង់ឃើញច្រើនជាងនេះ សូមជ្រើសចន្លោះថ្ងៃ។
+        </div>
+
+        <label for="generationFilter">តម្រងជំនាន់</label>
+        <select id="generationFilter">
+          <option value="">ទាំងអស់</option>
+        </select>
+
+        <button id="resetBtn" class="btn btn-secondary">សម្អាតតម្រង</button>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>សកម្មភាព</h3>
+        <button id="refreshBtn" class="btn">ផ្ទុកទិន្នន័យឡើងវិញ</button>
+        <button id="exportBtn" class="btn btn-outline">Export CSV</button>
+        <button id="printBtn" class="btn btn-print">Print PDF Report</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Dashboard គ្រប់គ្រងប្រព័ន្ធច្បាប់</h1>
+          <p>បង្ហាញលំនាំដើមតែទិន្នន័យ ៣ ខែចុងក្រោយ</p>
+        </div>
+        <div class="status-wrap">
+          <span class="status-dot"></span>
+          <span id="statusText">កំពុងភ្ជាប់ទិន្នន័យ...</span>
+        </div>
+      </header>
+
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-title">ចំនួនសរុប</div>
+          <div class="stat-value" id="totalCount">0</div>
+          <div class="stat-sub">ទិន្នន័យក្នុង Google Sheet</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-title">លទ្ធផលបច្ចុប្បន្ន</div>
+          <div class="stat-value" id="filteredCount">0</div>
+          <div class="stat-sub">ក្រោយពេល filter</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-title">ចំនួនឈ្មោះខុសគ្នា</div>
+          <div class="stat-value" id="uniqueNameCount">0</div>
+          <div class="stat-sub">ក្នុងលទ្ធផលបច្ចុប្បន្ន</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-title">រយៈពេលបង្ហាញ</div>
+          <div class="stat-value small-text" id="rangeLabel">៣ ខែចុងក្រោយ</div>
+          <div class="stat-sub">អាចប្តូរតាមចន្លោះថ្ងៃ</div>
+        </div>
+      </section>
+
+      <section class="charts-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>ស្ថិតិតាមជំនាន់</h3>
+          </div>
+          <canvas id="generationChart"></canvas>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3>ស្ថិតិតាមខែ</h3>
+          </div>
+          <canvas id="monthChart"></canvas>
+        </div>
+      </section>
+
+      <section class="panel table-panel">
+        <div class="panel-header table-header">
+          <h3>បញ្ជីព័ត៌មានច្បាប់</h3>
+          <div class="result-badge">
+            លទ្ធផល: <strong id="resultCount">0</strong>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="reportTable">
+            <thead>
+              <tr>
+                <th>ល.រ</th>
+                <th>ឈ្មោះ</th>
+                <th>ថ្នាក់</th>
+                <th>ជំនាន់</th>
+                <th>មូលហេតុ</th>
+                <th>ថ្ងៃចេញ</th>
+                <th>រយៈពេលច្បាប់</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr>
+                <td colspan="7" class="empty-state">កំពុងផ្ទុកទិន្នន័យ...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
